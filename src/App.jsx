@@ -14,6 +14,7 @@ import ShopByCategory from "./ShopByCategory";
 import Footer from "./Footer";
 import CheckoutPage from "./CheckoutPage";
 import OrderHistory from "./OrderHistory";
+import ScrollToTop from "./ScrollToTop";
 
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -39,6 +40,7 @@ function App() {
 
   return (
     <>
+      <ScrollToTop />
       <Header
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
