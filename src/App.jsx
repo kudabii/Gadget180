@@ -14,12 +14,14 @@ import ShopByCategory from "./ShopByCategory";
 import Footer from "./Footer";
 import CheckoutPage from "./CheckoutPage";
 
-
 function App() {
-
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  const isSearching =
+    searchQuery.trim() !== "" &&
+    searchQuery !== debouncedQuery;
 
   useEffect(() => {
     if (!searchQuery.trim()) {
@@ -29,10 +31,9 @@ function App() {
 
     const timer = setTimeout(() => {
       setDebouncedQuery(searchQuery);
-    }, 500);
+    }, 700);
 
     return () => clearTimeout(timer);
-
   }, [searchQuery]);
 
   return (
@@ -51,7 +52,7 @@ function App() {
           path="/"
           element={
             <>
-              {!debouncedQuery.trim() && (
+              {!searchQuery.trim() && (
                 <>
                   <Hero />
                   {selectedCategory === "All" && <ShopByCategory />}
@@ -61,8 +62,11 @@ function App() {
               <ProductGrid
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
-                searchQuery={debouncedQuery}
+                searchQuery={
+                  searchQuery.trim() ? debouncedQuery : ""
+                }
                 setSearchQuery={setSearchQuery}
+                isSearching={isSearching}
               />
             </>
           }
@@ -88,15 +92,12 @@ function App() {
           path="/product/:slug"
           element={<ProductDetails />}
         />
-        <Route 
-          path="/shop" 
-          element={<ShopPage />} 
-        />
-        <Route 
-          path="/checkout" 
-          element={<CheckoutPage />} 
-        />
+
+        <Route path="/shop" element={<ShopPage />} />
+
+        <Route path="/checkout" element={<CheckoutPage />} />
       </Routes>
+
       <Footer />
     </>
   );
