@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, Heart, X, Menu } from "lucide-react";
+import {
+  Search,
+  ShoppingCart,
+  Heart,
+  X,
+  Menu,
+  History,
+} from "lucide-react";
 import { useStore } from "./StoreContext";
 
 const categories = [
@@ -26,14 +33,16 @@ export default function Header({
     }
 
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    return () =>
+      window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const { cart, wishlist } = useStore();
 
   const cartCount = cart.reduce(
     (total, item) => total + item.quantity,
-    0
+    0,
   );
 
   const navigate = useNavigate();
@@ -105,9 +114,18 @@ export default function Header({
             {category}
           </Link>
         ))}
+
+        <Link
+          className="header-link mobile-orders-link"
+          to="/orders"
+          onClick={resetSearch}
+        >
+          Order history
+        </Link>
       </nav>
 
       <div className={`header-actions ${isSearchOpen ? "search-active" : ""}`}>
+
         <div
           className={`header-search-wrapper ${isSearchOpen ? "search-expanded" : ""}`}
         >
@@ -149,6 +167,16 @@ export default function Header({
         </div>
 
         <Link
+          className="header-icon-btn header-orders"
+          to="/orders"
+          aria-label="Order history"
+          title="Order history"
+          onClick={resetSearch}
+        >
+          <History size={22} />       
+        </Link>
+
+        <Link
           className="header-icon-btn header-cart"
           to="/wishlist"
           aria-label="Wishlist"
@@ -177,6 +205,7 @@ export default function Header({
             </span>
           )}
         </Link>
+
       </div>
     </header>
   );

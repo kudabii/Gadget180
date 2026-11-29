@@ -4,8 +4,12 @@ import { useStore } from "./StoreContext";
 import { Check, X } from "lucide-react";
 
 export default function CheckoutPage() {
-  const { cart, clearCart } = useStore();
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const { cart, saveOrder } = useStore();
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
 
   const [form, setForm] = useState({
     name: "",
@@ -14,6 +18,7 @@ export default function CheckoutPage() {
     expiry: "",
     cvv: "",
   });
+
   const [status, setStatus] = useState("form");
   const [orderNumber, setOrderNumber] = useState("");
   const [error, setError] = useState("");
@@ -33,12 +38,23 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (cart.length === 0) return;
+
     setStatus("processing");
 
     setTimeout(() => {
       if (card === "0123456789012345") {
-        setOrderNumber("G180-" + Math.floor(100000 + Math.random() * 900000));
-        clearCart();
+        const newOrderNumber = saveOrder(cart);
+
+        setOrderNumber(newOrderNumber);
+
+        setForm((previousForm) => ({
+          ...previousForm,
+          cardNumber: "",
+          expiry: "",
+          cvv: "",
+        }));
+
         setStatus("success");
       } else {
         setStatus("failed");
@@ -51,7 +67,10 @@ export default function CheckoutPage() {
       <div className="category-page">
         <div className="status-box">
           <h2 className="status-title">Processing payment...</h2>
-          <p className="status-text">Please don't close or refresh this page.</p>
+
+          <p className="status-text">
+            Please don't close or refresh this page.
+          </p>
         </div>
       </div>
     );
@@ -64,12 +83,31 @@ export default function CheckoutPage() {
           <div className="status-icon status-icon-success">
             <Check size={32} />
           </div>
+
           <h2 className="status-title">Payment successful</h2>
+
           <p className="status-text">
-            Thank you, {form.name}. Your order number is <strong>{orderNumber}</strong>.
-            A confirmation has been sent to {form.email}.
+            Thank you, {form.name}. Your order has been placed
+            successfully.
           </p>
-          <Link className="checkout-btn status-btn" to="/">Continue shopping</Link>
+
+          <p className="order-reference">
+            Order number: <strong>{orderNumber}</strong>
+          </p>
+
+          <p className="status-text">
+            You can view your purchase in your order history.
+          </p>
+
+          <div className="order-success-actions">
+            <Link className="checkout-btn status-btn" to="/orders">
+              View order history
+            </Link>
+
+            <Link className="see-all-btn" to="/">
+              Continue shopping
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -82,11 +120,14 @@ export default function CheckoutPage() {
           <div className="status-icon status-icon-failed">
             <X size={32} />
           </div>
+
           <h2 className="status-title">Payment failed</h2>
+
           <p className="status-text">
-            Your card was declined. You have not been charged, and your cart is
-            still saved.
+            Your card was declined. You have not been charged,
+            and your cart is still saved.
           </p>
+
           <button
             className="checkout-btn status-btn"
             type="button"
@@ -102,8 +143,13 @@ export default function CheckoutPage() {
   if (cart.length === 0) {
     return (
       <div className="category-page">
-        <p className="empty-message">Your cart is empty, so there is nothing to pay for.</p>
-        <Link className="see-all-btn" to="/">← Back to shop</Link>
+        <p className="empty-message">
+          Your cart is empty, so there is nothing to pay for.
+        </p>
+
+        <Link className="see-all-btn" to="/">
+          ← Back to shop
+        </Link>
       </div>
     );
   }
@@ -112,28 +158,68 @@ export default function CheckoutPage() {
     <div className="category-page">
       <div className="category-header">
         <h2 className="category-title">Checkout</h2>
-        <Link className="see-all-btn" to="/cart">← Back to cart</Link>
+
+        <Link className="see-all-btn" to="/cart">
+          ← Back to cart
+        </Link>
       </div>
 
       <div className="cart-layout">
         <form className="checkout-form" onSubmit={handleSubmit}>
+
+          <p className="checkout-demo-notice">
+            This is a simulated checkout. Do not enter real card details.
+          </p>
+
           <label className="form-label">Full name</label>
-          <input className="form-input" name="name" value={form.name} onChange={handleChange} />
+          <input
+            className="form-input"
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+          />
 
           <label className="form-label">Email</label>
-          <input className="form-input" name="email" value={form.email} onChange={handleChange} />
+          <input
+            className="form-input"
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={handleChange}
+          />
 
           <label className="form-label">Card number</label>
-          <input className="form-input" name="cardNumber" value={form.cardNumber} onChange={handleChange} autoComplete="off"  />
+          <input
+            className="form-input"
+            name="cardNumber"
+            value={form.cardNumber}
+            onChange={handleChange}
+            autoComplete="off"
+          />
 
           <div className="form-row">
             <div>
               <label className="form-label">Expiry</label>
-              <input className="form-input" name="expiry" value={form.expiry} onChange={handleChange} placeholder="MM/YY" autoComplete="off"/>
+              <input
+                className="form-input"
+                name="expiry"
+                value={form.expiry}
+                onChange={handleChange}
+                placeholder="MM/YY"
+                autoComplete="off"
+              />
             </div>
+
             <div>
               <label className="form-label">CVV</label>
-              <input className="form-input" name="cvv" value={form.cvv} onChange={handleChange} placeholder="123" autoComplete="off"/>
+              <input
+                className="form-input"
+                name="cvv"
+                value={form.cvv}
+                onChange={handleChange}
+                placeholder="123"
+                autoComplete="off"
+              />
             </div>
           </div>
 
@@ -146,15 +232,23 @@ export default function CheckoutPage() {
 
         <div className="cart-summary">
           <h3 className="cart-summary-title">Order summary</h3>
+
           {cart.map((item) => (
             <div className="cart-summary-row" key={item.id}>
               <span>{item.name} × {item.quantity}</span>
-              <span>₦{(item.price * item.quantity).toLocaleString()}</span>
+
+              <span>
+                ₦{(item.price * item.quantity).toLocaleString()}
+              </span>
             </div>
           ))}
+
           <div className="cart-summary-row">
             <span>Total</span>
-            <span className="cart-total">₦{total.toLocaleString()}</span>
+
+            <span className="cart-total">
+              ₦{total.toLocaleString()}
+            </span>
           </div>
         </div>
       </div>

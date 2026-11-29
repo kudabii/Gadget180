@@ -24,10 +24,10 @@ export default function Footer() {
             audio devices and everyday tech accessories.
           </p>
 
-          <div        className="footer-socials">
-          <Globe size={20} />
-          <Mail size={20} />
-          <MessageCircle size={20} />
+          <div className="footer-socials">
+            <Globe size={20} />
+            <Mail size={20} />
+            <MessageCircle size={20} />
           </div>
         </div>
 
@@ -52,6 +52,7 @@ export default function Footer() {
           <Link to="/deals">Special offers</Link>
           <Link to="/wishlist">Wishlist</Link>
           <Link to="/cart">Shopping cart</Link>
+          <Link to="/orders">Order history</Link>
         </div>
 
         <div className="footer-column">

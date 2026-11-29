@@ -4,16 +4,21 @@ const StoreContext = createContext();
 
 export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => {
-  const savedCart = localStorage.getItem("gadget180-cart");
-  return savedCart ? JSON.parse(savedCart) : [];
-});
+    const savedCart = localStorage.getItem("gadget180-cart");
+    return savedCart ? JSON.parse(savedCart) : [];
+  });
 
-const [wishlist, setWishlist] = useState(() => {
-  const savedWishlist = localStorage.getItem("gadget180-wishlist");
-  return savedWishlist ? JSON.parse(savedWishlist) : [];
-});
+  const [wishlist, setWishlist] = useState(() => {
+    const savedWishlist = localStorage.getItem("gadget180-wishlist");
+    return savedWishlist ? JSON.parse(savedWishlist) : [];
+  });
 
-const [toast, setToast] = useState("");
+  const [orders, setOrders] = useState(() => {
+    const savedOrders = localStorage.getItem("gadget180-orders");
+    return savedOrders ? JSON.parse(savedOrders) : [];
+  });
+
+  const [toast, setToast] = useState("");
 
   useEffect(() => {
     localStorage.setItem("gadget180-cart", JSON.stringify(cart));
@@ -22,6 +27,10 @@ const [toast, setToast] = useState("");
   useEffect(() => {
     localStorage.setItem("gadget180-wishlist", JSON.stringify(wishlist));
   }, [wishlist]);
+
+  useEffect(() => {
+    localStorage.setItem("gadget180-orders", JSON.stringify(orders));
+  }, [orders]);
 
   function showToast(message) {
     setToast(message);
@@ -62,7 +71,9 @@ const [toast, setToast] = useState("");
     setCart(
       cart
         .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity + change } : item,
+          item.id === id
+            ? { ...item, quantity: item.quantity + change }
+            : item,
         )
         .filter((item) => item.quantity > 0),
     );
@@ -73,19 +84,51 @@ const [toast, setToast] = useState("");
   }
 
   function clearCart() {
-  setCart([]);
-  showToast("Cart cleared successfully");
+    setCart([]);
+    showToast("Cart cleared successfully");
   }
 
   function clearWishlist() {
     setWishlist([]);
     showToast("Wishlist cleared successfully");
   }
+
+  function saveOrder(purchasedItems) {
+    const newOrder = {
+      id: "G180-" + crypto.randomUUID(),
+      date: new Date().toISOString(),
+      status: "Paid",
+
+      items: purchasedItems.map((item) => ({
+        id: item.id,
+        name: item.name,
+        image: item.image,
+        price: item.price,
+        quantity: item.quantity,
+      })),
+
+      total: purchasedItems.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0,
+      ),
+    };
+
+    setOrders((previousOrders) => [
+      newOrder,
+      ...previousOrders,
+    ]);
+
+    setCart([]);
+
+    return newOrder.id;
+  }
+
   return (
     <StoreContext.Provider
       value={{
         cart,
         wishlist,
+        orders,
         toast,
         addToCart,
         toggleWishlist,
@@ -93,6 +136,7 @@ const [toast, setToast] = useState("");
         removeFromCart,
         clearCart,
         clearWishlist,
+        saveOrder,
       }}
     >
       {children}

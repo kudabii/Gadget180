@@ -13,6 +13,7 @@ import ShopPage from "./ShopPage";
 import ShopByCategory from "./ShopByCategory";
 import Footer from "./Footer";
 import CheckoutPage from "./CheckoutPage";
+import OrderHistory from "./OrderHistory";
 
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -96,6 +97,9 @@ function App() {
         <Route path="/shop" element={<ShopPage />} />
 
         <Route path="/checkout" element={<CheckoutPage />} />
+
+        <Route path="/orders" element={<OrderHistory />} />
+
       </Routes>
 
       <Footer />
