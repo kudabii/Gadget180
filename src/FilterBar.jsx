@@ -13,6 +13,7 @@ export default function FilterBar({
   setFilters,
   resetFilters,
   showCategory = true,
+  showOffer = true,
 }) {
   function handleChange(e) {
     const { name, value } = e.target;
@@ -75,17 +76,19 @@ export default function FilterBar({
           />
         </div>
 
-        <select
-          className="filter-select"
-          name="offer"
-          value={filters.offer}
-          onChange={handleChange}
-          aria-label="Filter by offers"
-        >
-          <option value="All">All offers</option>
-          <option value="new">New arrivals</option>
-          <option value="discount">Discounted products</option>
-        </select>
+        {showOffer && (
+          <select
+            className="filter-select"
+            name="offer"
+            value={filters.offer}
+            onChange={handleChange}
+            aria-label="Filter by offers"
+          >
+            <option value="All">All offers</option>
+            <option value="new">New arrivals</option>
+            <option value="discount">Discounted products</option>
+          </select>
+        )}
 
         <select
           className="filter-select"
