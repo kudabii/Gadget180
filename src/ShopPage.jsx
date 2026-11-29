@@ -1,9 +1,10 @@
 import { products } from "./products";
 import ProductCard from "./ProductCard";
 import FilterBar from "./FilterBar";
+import Pagination from "./Pagination";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 
 const initialFilters = {
   category: "All",
@@ -28,6 +29,8 @@ export default function ShopPage() {
     setFilters(initialFilters);
     setCurrentPage(1);
   }
+
+  // FILTER PRODUCTS
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
@@ -56,6 +59,8 @@ export default function ShopPage() {
     );
   });
 
+  // SORT PRODUCTS
+
   const sortedProducts = [...filteredProducts];
 
   if (filters.sort === "price-low") {
@@ -71,6 +76,8 @@ export default function ShopPage() {
       b.name.localeCompare(a.name)
     );
   }
+
+  // PAGINATION
 
   const totalPages = Math.ceil(
     sortedProducts.length / productsPerPage
@@ -140,41 +147,11 @@ export default function ShopPage() {
         </div>
       )}
 
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button
-            className="pagination-btn"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage(currentPage - 1)}
-          >
-            <ChevronLeft size={18} />
-            Previous
-          </button>
-
-          {Array.from({ length: totalPages }, (_, index) => (
-            <button
-              key={index}
-              className={
-                currentPage === index + 1
-                  ? "pagination-btn pagination-active"
-                  : "pagination-btn"
-              }
-              onClick={() => setCurrentPage(index + 1)}
-            >
-              {index + 1}
-            </button>
-          ))}
-
-          <button
-            className="pagination-btn"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage(currentPage + 1)}
-          >
-            Next
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      )}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        setCurrentPage={setCurrentPage}
+      />
     </div>
   );
 }

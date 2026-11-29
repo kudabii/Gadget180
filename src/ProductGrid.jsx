@@ -150,9 +150,8 @@ export default function ProductGrid({
             category={category}
             products={products.filter(
               (product) => product.category === category
-            )}
-            onSeeAll={() => setSelectedCategory(category)}
-          />
+  )}
+/>
 
           {/* NEW ARRIVALS PROMOTIONAL BANNER */}
 

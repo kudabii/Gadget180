@@ -12,6 +12,7 @@ export default function FilterBar({
   filters,
   setFilters,
   resetFilters,
+  showCategory = true,
 }) {
   function handleChange(e) {
     const { name, value } = e.target;
@@ -30,21 +31,23 @@ export default function FilterBar({
       </div>
 
       <div className="filter-controls">
-        <select
-          className="filter-select"
-          name="category"
-          value={filters.category}
-          onChange={handleChange}
-          aria-label="Filter by category"
-        >
-          <option value="All">All categories</option>
+        {showCategory && (
+          <select
+            className="filter-select"
+            name="category"
+            value={filters.category}
+            onChange={handleChange}
+            aria-label="Filter by category"
+          >
+            <option value="All">All categories</option>
 
-          {categories.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+        )}
 
         <div className="filter-price-range">
           <input
