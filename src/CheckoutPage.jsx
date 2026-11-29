@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";import { Link } from "react-router-dom";
 import { useStore } from "./StoreContext";
 import { Check, X } from "lucide-react";
 
@@ -22,6 +21,13 @@ export default function CheckoutPage() {
   const [status, setStatus] = useState("form");
   const [orderNumber, setOrderNumber] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+      window.scrollTo({
+        top: 0,
+        behavior: "instant",
+      });
+    }, [status]);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
