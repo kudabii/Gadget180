@@ -1,3 +1,4 @@
+import { CheckCircle } from "lucide-react";
 import { useStore } from "./StoreContext";
 
 export default function Toast() {
@@ -5,5 +6,10 @@ export default function Toast() {
 
   if (!toast) return null;
 
-  return <div className="toast">{toast}</div>;
+  return (
+    <div className="toast" role="status">
+      <CheckCircle className="toast-icon" size={20} />
+      <span>{toast}</span>
+    </div>
+  );
 }
