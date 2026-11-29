@@ -45,7 +45,7 @@ export default function Hero() {
 
         <img
         className="hero-image"
-        src="/hero-gadgets.png"
+        src={`${import.meta.env.BASE_URL}hero-gadgets.png`}
         alt="Premium gadget collection"
       />
       </div>

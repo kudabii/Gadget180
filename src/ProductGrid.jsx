@@ -127,8 +127,7 @@ export default function ProductGrid({
               <PromoBanner
                 title="New arrivals"
                 description="Explore our latest phones, laptops and accessories."
-                image="/new-arrivals.png"
-                buttonText="Shop new arrivals"
+                image={`${import.meta.env.BASE_URL}new-arrivals.png`}                buttonText="Shop new arrivals"
                 destination="/new-arrivals"
                 variant="light"
               />
@@ -140,7 +139,7 @@ export default function ProductGrid({
             <PromoBanner
               title="Great sound. Better prices."
               description="Save on selected headphones and more."
-              image="/audio-promo.png"
+              image={`${import.meta.env.BASE_URL}audio-promo.png`}
               buttonText="Shop deals"
               destination="/deals"
               variant="dark"
