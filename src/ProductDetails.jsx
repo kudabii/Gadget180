@@ -1,23 +1,32 @@
 import { useParams, Link } from "react-router-dom";
 import { products } from "./products";
-import { ChevronRight, Check } from "lucide-react";
+import { ChevronRight, Check, ShoppingCart, Heart } from "lucide-react";
 import ProductCard from "./ProductCard";
 import { useEffect } from "react";
+import { useStore } from "./StoreContext";
 
 export default function ProductDetails() {
-const { slug } = useParams();
+  const { slug } = useParams();
 
-useEffect(() => {
-  window.scrollTo(0, 0);
-}, [slug]);
+  const { wishlist, addToCart, toggleWishlist } = useStore();
 
-const product = products.find(
-  (product) => product.slug === slug
-);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
+
+  const product = products.find(
+    (product) => product.slug === slug
+  );
 
   if (!product) {
     return <h2>Product not found</h2>;
   }
+
+  // CHECK WISHLIST STATUS
+
+  const liked = wishlist.some(
+    (item) => item.id === product.id
+  );
 
   // CHECK FOR DISCOUNT
 
@@ -88,7 +97,6 @@ const product = products.find(
 
         <div className="details-info">
 
-  
           <h1 className="details-name">
             {product.name}
           </h1>
@@ -131,6 +139,42 @@ const product = products.find(
                 </li>
               ))}
             </ul>
+
+          </div>
+
+          {/* PRODUCT ACTIONS */}
+
+          <div className="details-actions">
+
+            <button
+              className="details-cart-btn"
+              type="button"
+              onClick={() => addToCart(product)}
+            >
+              <ShoppingCart size={20} />
+              Add to cart
+            </button>
+
+            <button
+              className={
+                liked
+                  ? "details-wishlist-btn details-wishlist-active"
+                  : "details-wishlist-btn"
+              }
+              type="button"
+              onClick={() => toggleWishlist(product)}
+              aria-label={
+                liked
+                  ? "Remove from wishlist"
+                  : "Add to wishlist"
+              }
+              aria-pressed={liked}
+            >
+              <Heart
+                size={22}
+                fill={liked ? "currentColor" : "none"}
+              />
+            </button>
 
           </div>
 

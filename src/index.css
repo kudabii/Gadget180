@@ -2626,3 +2626,69 @@ a:focus-visible {
 .filter-reset:hover {
   background-color: var(--primary-light);
 }
+
+/* PRODUCT DETAILS ACTIONS */
+
+.details-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.details-cart-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 24px;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.details-cart-btn:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.details-wishlist-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.details-wishlist-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.details-wishlist-active {
+  color: var(--danger);
+  border-color: var(--danger);
+  background-color: #fff1f2;
+}
+
+.details-cart-btn:focus-visible,
+.details-wishlist-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
