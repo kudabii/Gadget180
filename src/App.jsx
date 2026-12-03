@@ -24,6 +24,16 @@ import Login from "./Login";
 import Signup from "./Signup";
 import { useAuth } from "./AuthContext";
 
+// INFORMATION PAGES
+
+import AboutPage from "./AboutPage";
+import ContactPage from "./ContactPage";
+import DeliveryPage from "./DeliveryPage";
+import ReturnsPage from "./ReturnsPage";
+import FAQPage from "./FAQPage";
+import PrivacyPage from "./PrivacyPage";
+import TermsPage from "./TermsPage";
+
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -72,6 +82,9 @@ function App() {
       <Toast />
 
       <Routes>
+
+        {/* HOME PAGE */}
+
         <Route
           path="/"
           element={
@@ -95,6 +108,8 @@ function App() {
             </>
           }
         />
+
+        {/* SHOPPING ROUTES */}
 
         <Route path="/category/:name" element={<CategoryPage />} />
 
@@ -131,6 +146,22 @@ function App() {
               : <Navigate to="/login" replace />
           }
         />
+
+        {/* INFORMATION ROUTES */}
+
+        <Route path="/about" element={<AboutPage />} />
+
+        <Route path="/contact" element={<ContactPage />} />
+
+        <Route path="/delivery" element={<DeliveryPage />} />
+
+        <Route path="/returns" element={<ReturnsPage />} />
+
+        <Route path="/faq" element={<FAQPage />} />
+
+        <Route path="/privacy" element={<PrivacyPage />} />
+
+        <Route path="/terms" element={<TermsPage />} />
 
         {/* AUTHENTICATION ROUTES */}
 
