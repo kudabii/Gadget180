@@ -1,16 +1,113 @@
-# React + Vite
+# Gadget180°
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Gadget180° is a responsive e-commerce website for browsing and purchasing gadgets, including smartphones, laptops, audio devices, smartwatches and accessories.
 
-Currently, two official plugins are available:
+The project was built with React to practise frontend development, state management, routing and payment integration.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Product browsing by category
+- Product search with debouncing
+- Product filtering by brand, category and price
+- Product sorting and pagination
+- URL-based filters and pagination
+- Product details pages
+- New arrivals and special offers
+- Shopping cart and quantity management
+- Wishlist management
+- User registration and login
+- Remember Me functionality
+- Guest checkout
+- Protected order history
+- Nationwide delivery fee calculation
+- Searchable state dropdown
+- Free store pickup option
+- Paystack test-mode payment integration
+- Order confirmation and downloadable PDF receipts
+- Customer support and informational pages
+- Interactive FAQ accordion
+- Responsive design
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Technologies Used
 
-## Expanding the ESLint configuration
+- React
+- JavaScript (ES6+)
+- HTML5
+- CSS3
+- Vite
+- React Router
+- React Context API
+- Lucide React
+- Paystack Inline JS
+- jsPDF
+- LocalStorage and SessionStorage
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+1. Clone the repository.
+2. Navigate to the project directory.
+3. Install the dependencies:
+
+```bash
+npm install
+```
+
+4. Create a `.env` file in the root directory and add your Paystack test public key:
+
+```env
+VITE_PAYSTACK_PUBLIC_KEY=your_paystack_test_public_key
+```
+
+5. Start the development server:
+
+```bash
+npm run dev
+```
+
+6. Open the local URL displayed in your terminal.
+
+## State Management
+
+The React Context API is used to manage authentication, shopping cart items, wishlist items and order history across the application.
+
+LocalStorage and SessionStorage are used to persist data within the browser.
+
+## Payment Integration
+
+The checkout process integrates Paystack in test mode. Users can simulate payments, view order confirmations and download PDF receipts.
+
+Delivery charges are calculated based on the selected Nigerian state. Free store pickup is also available as a demonstration option.
+
+## Project Limitations
+
+Gadget180° is a frontend-only demonstration project.
+
+- Authentication is managed locally in the browser.
+- Account information is not synchronised across devices.
+- No backend server or central database is connected.
+- Payments are processed in test mode only.
+- The contact form simulates message submission.
+- No physical products are sold or delivered.
+
+Users should only provide fictional personal information and test payment details.
+
+## Future Improvements
+
+- Backend and database integration
+- Production-level authentication
+- Cross-device data synchronisation
+- Inventory management
+- Order tracking
+- Functional customer support system
+
+## Author
+
+Developed by Khalid Okorejior as a frontend development portfolio project.
