@@ -1,13 +1,15 @@
 import { useParams, Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { products } from "./products";
 import ProductCard from "./ProductCard";
 import FilterBar from "./FilterBar";
 import Pagination from "./Pagination";
 import { SearchX } from "lucide-react";
+import useUrlFilters from "./useUrlFilters";
 
 const initialFilters = {
   category: "All",
+  brand: "All",
   minPrice: "",
   maxPrice: "",
   offer: "All",
@@ -21,10 +23,16 @@ export default function CategoryPage() {
 }
 
 function CategoryContent({ name }) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState(initialFilters);
+  const {
+    filters,
+    searchParams,
+    setSearchParams,
+    setCurrentPage,
+    updateFilters,
+    resetFilters,
+  } = useUrlFilters(initialFilters);
 
-  const productsPerPage = 15;
+  const productsPerPage = 12;
 
   // GET PRODUCTS FROM THE SELECTED CATEGORY
 
@@ -37,19 +45,13 @@ function CategoryContent({ name }) {
       ? categoryProducts[0].category
       : name;
 
-  function updateFilters(newFilters) {
-    setFilters(newFilters);
-    setCurrentPage(1);
-  }
-
-  function resetFilters() {
-    setFilters(initialFilters);
-    setCurrentPage(1);
-  }
-
   // FILTER PRODUCTS
 
   const filteredProducts = categoryProducts.filter((product) => {
+    const matchesBrand =
+      filters.brand === "All" ||
+      product.brand === filters.brand;
+
     const matchesMinPrice =
       filters.minPrice === "" ||
       product.price >= Number(filters.minPrice);
@@ -65,6 +67,7 @@ function CategoryContent({ name }) {
         product.oldPrice > product.price);
 
     return (
+      matchesBrand &&
       matchesMinPrice &&
       matchesMaxPrice &&
       matchesOffer
@@ -95,6 +98,13 @@ function CategoryContent({ name }) {
     sortedProducts.length / productsPerPage
   );
 
+  const pageFromUrl = Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isInteger(pageFromUrl) && pageFromUrl > 0
+      ? Math.min(pageFromUrl, Math.max(totalPages, 1))
+      : 1;
+
   const startIndex = (currentPage - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
 
@@ -102,6 +112,27 @@ function CategoryContent({ name }) {
     startIndex,
     endIndex
   );
+
+  // CORRECT INVALID PAGE NUMBERS
+
+  useEffect(() => {
+    const urlPage = searchParams.get("page");
+
+    if (urlPage !== null && urlPage !== String(currentPage)) {
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+
+          params.set("page", String(currentPage));
+
+          return params;
+        },
+        { replace: true }
+      );
+    }
+  }, [currentPage, searchParams, setSearchParams]);
+
+  // SCROLL TO TOP
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -121,6 +152,7 @@ function CategoryContent({ name }) {
         filters={filters}
         setFilters={updateFilters}
         resetFilters={resetFilters}
+        availableProducts={categoryProducts}
         showCategory={false}
       />
 
@@ -136,10 +168,7 @@ function CategoryContent({ name }) {
       {currentProducts.length > 0 ? (
         <div className="product-grid">
           {currentProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-            />
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (

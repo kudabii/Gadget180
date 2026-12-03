@@ -1,80 +1,220 @@
-import { useState, useEffect } from "react";import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useStore } from "./StoreContext";
-import { Check, X } from "lucide-react";
+import { useAuth } from "./AuthContext";
+import {
+  deliveryRates,
+  pickupLocation,
+} from "./deliveryRates";
+import StateDropdown from "./StateDropdown";
+import OrderConfirmation from "./OrderConfirmation";
+import {
+  Check,
+  X,
+  Truck,
+  Store,
+  MapPin,
+  CreditCard,
+  ShieldCheck,
+} from "lucide-react";
+import Paystack from "@paystack/inline-js";
 
 export default function CheckoutPage() {
   const { cart, saveOrder } = useStore();
+  const { user } = useAuth();
 
-  const total = cart.reduce(
+  const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY;
+
+  const [deliveryMethod, setDeliveryMethod] = useState("delivery");
+
+  const [form, setForm] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+    phone: "",
+    state: "",
+    city: "",
+    address: "",
+    landmark: "",
+    instructions: "",
+  });
+
+  const [status, setStatus] = useState("form");
+  const [completedOrder, setCompletedOrder] = useState(null);
+  const [error, setError] = useState("");
+
+  // CALCULATE ORDER TOTAL
+
+  const subtotal = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    cardNumber: "",
-    expiry: "",
-    cvv: "",
-  });
+  const deliveryFee =
+    deliveryMethod === "pickup"
+      ? pickupLocation.fee
+      : deliveryRates[form.state] || 0;
 
-  const [status, setStatus] = useState("form");
-  const [orderNumber, setOrderNumber] = useState("");
-  const [error, setError] = useState("");
+  const total = subtotal + deliveryFee;
+
+  const hasDeliveryFee =
+    deliveryMethod === "pickup" || Boolean(form.state);
 
   useEffect(() => {
-      window.scrollTo({
-        top: 0,
-        behavior: "instant",
-      });
-    }, [status]);
+    window.scrollTo({
+      top: 0,
+      behavior: "instant",
+    });
+  }, [status]);
+
+  // UPDATE FORM FIELDS
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value,
+    }));
+
+    setError("");
   }
+
+  // CHANGE DELIVERY METHOD
+
+  function handleDeliveryMethod(method) {
+    setDeliveryMethod(method);
+    setError("");
+  }
+
+  // VALIDATE CHECKOUT FORM
+
+  function validateForm() {
+    if (
+      !form.name.trim() ||
+      !form.email.trim() ||
+      !form.phone.trim()
+    ) {
+      return "Please complete your contact information.";
+    }
+
+    const phone = form.phone.replace(/[\s()-]/g, "");
+
+    if (!/^(?:\+234|234|0)[789]\d{9}$/.test(phone)) {
+      return "Please enter a valid Nigerian phone number.";
+    }
+
+    if (deliveryMethod === "delivery") {
+      if (!form.state || !deliveryRates[form.state]) {
+        return "Please select your delivery state.";
+      }
+
+      if (!form.city.trim() || !form.address.trim()) {
+        return "Please complete your delivery address.";
+      }
+    }
+
+    return "";
+  }
+
+  // PROCESS PAYMENT
 
   function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
-    const card = form.cardNumber.replace(/\s/g, "");
+    const validationError = validateForm();
 
-    if (!form.name || !form.email || !card || !form.expiry || !form.cvv) {
-      setError("Please fill in all the fields.");
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    if (cart.length === 0) return;
+    if (cart.length === 0 || total <= 0) return;
+
+    if (status === "processing") return;
+
+    if (!publicKey || !publicKey.startsWith("pk_test_")) {
+      setError("Paystack test public key is not configured.");
+      return;
+    }
 
     setStatus("processing");
 
-    setTimeout(() => {
-      if (card === "0123456789012345") {
-        const newOrderNumber = saveOrder(cart);
+    try {
+      const popup = new Paystack();
 
-        setOrderNumber(newOrderNumber);
+      popup.newTransaction({
+        key: publicKey,
+        email: form.email.trim(),
+        amount: Math.round(total * 100),
+        currency: "NGN",
 
-        setForm((previousForm) => ({
-          ...previousForm,
-          cardNumber: "",
-          expiry: "",
-          cvv: "",
-        }));
+        onSuccess: function (transaction) {
+          const newOrder = saveOrder(cart, {
+            customer: {
+              name: form.name.trim(),
+              email: form.email.trim(),
+              phone: form.phone.trim(),
+            },
 
-        setStatus("success");
-      } else {
-        setStatus("failed");
-      }
-    }, 2000);
+            deliveryMethod,
+
+            deliveryAddress:
+              deliveryMethod === "delivery"
+                ? {
+                    state: form.state,
+                    city: form.city.trim(),
+                    address: form.address.trim(),
+                    landmark: form.landmark.trim(),
+                    instructions: form.instructions.trim(),
+                  }
+                : null,
+
+            pickupLocation:
+              deliveryMethod === "pickup"
+                ? pickupLocation.location
+                : null,
+
+            subtotal,
+            deliveryFee,
+            total,
+            paymentReference: transaction.reference,
+          });
+
+          setCompletedOrder(newOrder);
+          setStatus("success");
+        },
+
+        onCancel: function () {
+          setStatus("form");
+          setError("Payment cancelled. You can try again.");
+        },
+
+        onError: function () {
+          setError(
+            "Unable to load the payment gateway. Please try again.",
+          );
+          setStatus("failed");
+        },
+      });
+    } catch (error) {
+      setError("Unable to start payment. Please try again.");
+      setStatus("failed");
+    }
   }
+
+  // PROCESSING SCREEN
 
   if (status === "processing") {
     return (
       <div className="category-page">
         <div className="status-box">
-          <h2 className="status-title">Processing payment...</h2>
+          <h2 className="status-title">
+            Awaiting payment...
+          </h2>
 
           <p className="status-text">
+            Complete your payment in the Paystack popup.
             Please don't close or refresh this page.
           </p>
         </div>
@@ -82,42 +222,13 @@ export default function CheckoutPage() {
     );
   }
 
-  if (status === "success") {
-    return (
-      <div className="category-page">
-        <div className="status-box">
-          <div className="status-icon status-icon-success">
-            <Check size={32} />
-          </div>
+  // ORDER CONFIRMATION SCREEN
 
-          <h2 className="status-title">Payment successful</h2>
-
-          <p className="status-text">
-            Thank you, {form.name}. Your order has been placed
-            successfully.
-          </p>
-
-          <p className="order-reference">
-            Order number: <strong>{orderNumber}</strong>
-          </p>
-
-          <p className="status-text">
-            You can view your purchase in your order history.
-          </p>
-
-          <div className="order-success-actions">
-            <Link className="checkout-btn status-btn" to="/orders">
-              View order history
-            </Link>
-
-            <Link className="see-all-btn" to="/">
-              Continue shopping
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
+  if (status === "success" && completedOrder) {
+    return <OrderConfirmation order={completedOrder} />;
   }
+
+  // PAYMENT FAILED SCREEN
 
   if (status === "failed") {
     return (
@@ -127,17 +238,22 @@ export default function CheckoutPage() {
             <X size={32} />
           </div>
 
-          <h2 className="status-title">Payment failed</h2>
+          <h2 className="status-title">
+            Payment unsuccessful
+          </h2>
 
           <p className="status-text">
-            Your card was declined. You have not been charged,
-            and your cart is still saved.
+            {error || "Your payment could not be completed."}
+            {" "}Your cart is still saved.
           </p>
 
           <button
             className="checkout-btn status-btn"
             type="button"
-            onClick={() => setStatus("form")}
+            onClick={() => {
+              setError("");
+              setStatus("form");
+            }}
           >
             Try again
           </button>
@@ -145,6 +261,8 @@ export default function CheckoutPage() {
       </div>
     );
   }
+
+  // EMPTY CART
 
   if (cart.length === 0) {
     return (
@@ -160,8 +278,10 @@ export default function CheckoutPage() {
     );
   }
 
+  // CHECKOUT PAGE
+
   return (
-    <div className="category-page">
+    <div className="category-page checkout-page">
       <div className="category-header">
         <h2 className="category-title">Checkout</h2>
 
@@ -170,94 +290,425 @@ export default function CheckoutPage() {
         </Link>
       </div>
 
-      <div className="cart-layout">
-        <form className="checkout-form" onSubmit={handleSubmit}>
+      <form
+        className="checkout-layout"
+        onSubmit={handleSubmit}
+      >
+        <div className="checkout-sections">
 
-          <p className="checkout-demo-notice">
-            This is a simulated checkout. Do not enter real card details.
-          </p>
+          {/* CONTACT INFORMATION */}
 
-          <label className="form-label">Full name</label>
-          <input
-            className="form-input"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-          />
+          <section className="checkout-section">
+            <h3 className="checkout-section-title">
+              Contact information
+            </h3>
 
-          <label className="form-label">Email</label>
-          <input
-            className="form-input"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-          />
+            <p className="checkout-section-description">
+              Enter your contact details for this order.
+            </p>
 
-          <label className="form-label">Card number</label>
-          <input
-            className="form-input"
-            name="cardNumber"
-            value={form.cardNumber}
-            onChange={handleChange}
-            autoComplete="off"
-          />
+            <div className="checkout-field">
+              <label className="form-label" htmlFor="name">
+                Full name
+              </label>
 
-          <div className="form-row">
-            <div>
-              <label className="form-label">Expiry</label>
               <input
                 className="form-input"
-                name="expiry"
-                value={form.expiry}
+                id="name"
+                name="name"
+                placeholder="Enter your full name"
+                value={form.name}
                 onChange={handleChange}
-                placeholder="MM/YY"
-                autoComplete="off"
+                autoComplete="name"
+                required
               />
             </div>
 
-            <div>
-              <label className="form-label">CVV</label>
-              <input
-                className="form-input"
-                name="cvv"
-                value={form.cvv}
-                onChange={handleChange}
-                placeholder="123"
-                autoComplete="off"
-              />
+            <div className="form-row">
+              <div className="checkout-field">
+                <label className="form-label" htmlFor="email">
+                  Email address
+                </label>
+
+                <input
+                  className="form-input"
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={form.email}
+                  onChange={handleChange}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+
+              <div className="checkout-field">
+                <label className="form-label" htmlFor="phone">
+                  Phone number
+                </label>
+
+                <input
+                  className="form-input"
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="08012345678"
+                  value={form.phone}
+                  onChange={handleChange}
+                  autoComplete="tel"
+                  required
+                />
+              </div>
             </div>
+          </section>
+
+          {/* DELIVERY METHOD */}
+
+          <section className="checkout-section">
+            <h3 className="checkout-section-title">
+              Delivery method
+            </h3>
+
+            <p className="checkout-section-description">
+              Choose how you would like to receive your order.
+            </p>
+
+            <div className="delivery-options">
+              <label
+                className={`delivery-option ${
+                  deliveryMethod === "delivery"
+                    ? "delivery-option-active"
+                    : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="deliveryMethod"
+                  value="delivery"
+                  checked={deliveryMethod === "delivery"}
+                  onChange={() =>
+                    handleDeliveryMethod("delivery")
+                  }
+                />
+
+                <Truck size={24} />
+
+                <div className="delivery-option-info">
+                  <strong>Home delivery</strong>
+
+                  <span>
+                    Delivered directly to your address
+                  </span>
+                </div>
+              </label>
+
+              <label
+                className={`delivery-option ${
+                  deliveryMethod === "pickup"
+                    ? "delivery-option-active"
+                    : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="deliveryMethod"
+                  value="pickup"
+                  checked={deliveryMethod === "pickup"}
+                  onChange={() =>
+                    handleDeliveryMethod("pickup")
+                  }
+                />
+
+                <Store size={24} />
+
+                <div className="delivery-option-info">
+                  <strong>Store pickup</strong>
+
+                  <span>Collect your order in Abuja</span>
+                </div>
+
+                <span className="delivery-free">Free</span>
+              </label>
+            </div>
+
+            {/* DELIVERY ADDRESS */}
+
+            {deliveryMethod === "delivery" && (
+              <div className="delivery-details">
+                <h4 className="delivery-details-title">
+                  Delivery address
+                </h4>
+
+                <div className="form-row">
+                  <div className="checkout-field">
+                    <label
+                      className="form-label"
+                      htmlFor="state"
+                    >
+                      State
+                    </label>
+
+                    <StateDropdown
+                      value={form.state}
+                      onChange={(state) => {
+                        setForm((previousForm) => ({
+                          ...previousForm,
+                          state,
+                        }));
+
+                        setError("");
+                      }}
+                    />
+                  </div>
+
+                  <div className="checkout-field">
+                    <label
+                      className="form-label"
+                      htmlFor="city"
+                    >
+                      City / Area
+                    </label>
+
+                    <input
+                      className="form-input"
+                      id="city"
+                      name="city"
+                      placeholder="Enter your city or area"
+                      value={form.city}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="checkout-field">
+                  <label
+                    className="form-label"
+                    htmlFor="address"
+                  >
+                    Street address
+                  </label>
+
+                  <input
+                    className="form-input"
+                    id="address"
+                    name="address"
+                    placeholder="House number and street name"
+                    value={form.address}
+                    onChange={handleChange}
+                    autoComplete="street-address"
+                    required
+                  />
+                </div>
+
+                <div className="checkout-field">
+                  <label
+                    className="form-label"
+                    htmlFor="landmark"
+                  >
+                    Landmark (optional)
+                  </label>
+
+                  <input
+                    className="form-input"
+                    id="landmark"
+                    name="landmark"
+                    placeholder="Nearby landmark"
+                    value={form.landmark}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                <div className="checkout-field">
+                  <label
+                    className="form-label"
+                    htmlFor="instructions"
+                  >
+                    Delivery instructions (optional)
+                  </label>
+
+                  <textarea
+                    className="form-input checkout-textarea"
+                    id="instructions"
+                    name="instructions"
+                    placeholder="Any additional delivery instructions"
+                    value={form.instructions}
+                    onChange={handleChange}
+                    rows={3}
+                  />
+                </div>
+
+                {form.state && (
+                  <div className="delivery-fee-notice">
+                    <Truck size={18} />
+
+                    <span>
+                      Delivery to {form.state}:{" "}
+                      <strong>
+                        ₦{deliveryFee.toLocaleString()}
+                      </strong>
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* STORE PICKUP DETAILS */}
+
+            {deliveryMethod === "pickup" && (
+              <div className="pickup-details">
+                <MapPin size={24} />
+
+                <div className="pickup-info">
+                  <h4>{pickupLocation.name}</h4>
+
+                  <p>{pickupLocation.location}</p>
+
+                  <span className="delivery-free">
+                    Free pickup
+                  </span>
+
+                  <p>
+                    Keep your order reference for collection.
+                    This is a demonstration pickup location.
+                  </p>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* PAYMENT METHOD */}
+
+          <section className="checkout-section">
+            <h3 className="checkout-section-title">
+              Payment method
+            </h3>
+
+            <p className="checkout-section-description">
+              Complete your payment using Paystack.
+            </p>
+
+            <div className="checkout-payment-option">
+              <CreditCard size={26} />
+
+              <div className="checkout-payment-info">
+                <strong>Pay with Paystack</strong>
+
+                <span>
+                  Card, bank transfer and other supported
+                  payment options.
+                </span>
+              </div>
+
+              <Check size={20} />
+            </div>
+
+            <p className="checkout-demo-notice">
+              Payments are handled by Paystack in test mode.
+              Do not enter real card details.
+            </p>
+          </section>
+        </div>
+
+        {/* ORDER SUMMARY */}
+
+        <aside className="checkout-summary">
+          <h3 className="cart-summary-title">
+            Order summary
+          </h3>
+
+          <div className="checkout-summary-items">
+            {cart.map((item) => (
+              <div
+                className="checkout-summary-item"
+                key={item.id}
+              >
+                <div className="checkout-item-image-wrapper">
+                  <img
+                    className="checkout-item-image"
+                    src={item.image}
+                    alt={item.name}
+                  />
+
+                  <span className="checkout-item-quantity">
+                    {item.quantity}
+                  </span>
+                </div>
+
+                <div className="checkout-item-info">
+                  <h4>{item.name}</h4>
+
+                  <p>Quantity: {item.quantity}</p>
+
+                  <strong>
+                    ₦{(item.price * item.quantity).toLocaleString()}
+                  </strong>
+                </div>
+              </div>
+            ))}
           </div>
 
-          {error && <p className="form-error">{error}</p>}
+          <div className="checkout-cost-breakdown">
+            <div className="checkout-cost-row">
+              <span>Subtotal</span>
 
-          <button className="checkout-btn pay-btn" type="submit">
-            Pay ₦{total.toLocaleString()}
-          </button>
-        </form>
+              <span>₦{subtotal.toLocaleString()}</span>
+            </div>
 
-        <div className="cart-summary">
-          <h3 className="cart-summary-title">Order summary</h3>
-
-          {cart.map((item) => (
-            <div className="cart-summary-row" key={item.id}>
-              <span>{item.name} × {item.quantity}</span>
-
+            <div className="checkout-cost-row">
               <span>
-                ₦{(item.price * item.quantity).toLocaleString()}
+                {deliveryMethod === "pickup"
+                  ? "Store pickup"
+                  : "Delivery fee"}
+              </span>
+
+              <span
+                className={
+                  deliveryMethod === "pickup"
+                    ? "delivery-free"
+                    : ""
+                }
+              >
+                {deliveryMethod === "pickup"
+                  ? "Free"
+                  : form.state
+                    ? `₦${deliveryFee.toLocaleString()}`
+                    : "Select state"}
               </span>
             </div>
-          ))}
-
-          <div className="cart-summary-row">
-            <span>Total</span>
-
-            <span className="cart-total">
-              ₦{total.toLocaleString()}
-            </span>
           </div>
-        </div>
-      </div>
+
+          <div className="checkout-grand-total">
+            <span>
+              {hasDeliveryFee ? "Total" : "Estimated total"}
+            </span>
+
+            <strong>₦{total.toLocaleString()}</strong>
+          </div>
+
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            className="checkout-btn pay-btn"
+            type="submit"
+            disabled={!hasDeliveryFee}
+          >
+            {hasDeliveryFee
+              ? `Pay ₦${total.toLocaleString()} with Paystack`
+              : "Select delivery state"}
+          </button>
+
+          <div className="checkout-secure-notice">
+            <ShieldCheck size={18} />
+            <span>Payment handled by Paystack</span>
+          </div>
+        </aside>
+      </form>
     </div>
   );
 }

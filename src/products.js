@@ -885,3 +885,24 @@ products.forEach((product) => {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 });
+
+
+// GENERATE PRODUCT BRANDS
+
+products.forEach((product) => {
+  const name = product.name.toLowerCase();
+
+  if (name.startsWith("iphone") || name.startsWith("apple")) {
+    product.brand = "Apple";
+  } else if (
+    name.startsWith("xiaomi") ||
+    name.startsWith("redmi") ||
+    name.startsWith("poco")
+  ) {
+    product.brand = "Xiaomi";
+  } else {
+    const firstWord = product.name.split(" ")[0];
+
+    product.brand = firstWord;
+  }
+});

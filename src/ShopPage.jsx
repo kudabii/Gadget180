@@ -3,11 +3,13 @@ import ProductCard from "./ProductCard";
 import FilterBar from "./FilterBar";
 import Pagination from "./Pagination";
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { SearchX } from "lucide-react";
+import useUrlFilters from "./useUrlFilters";
 
 const initialFilters = {
   category: "All",
+  brand: "All",
   minPrice: "",
   maxPrice: "",
   offer: "All",
@@ -15,20 +17,16 @@ const initialFilters = {
 };
 
 export default function ShopPage() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState(initialFilters);
+  const {
+    filters,
+    searchParams,
+    setSearchParams,
+    setCurrentPage,
+    updateFilters,
+    resetFilters,
+  } = useUrlFilters(initialFilters);
 
-  const productsPerPage = 15;
-
-  function updateFilters(newFilters) {
-    setFilters(newFilters);
-    setCurrentPage(1);
-  }
-
-  function resetFilters() {
-    setFilters(initialFilters);
-    setCurrentPage(1);
-  }
+  const productsPerPage = 12;
 
   // FILTER PRODUCTS
 
@@ -36,6 +34,10 @@ export default function ShopPage() {
     const matchesCategory =
       filters.category === "All" ||
       product.category === filters.category;
+
+    const matchesBrand =
+      filters.brand === "All" ||
+      product.brand === filters.brand;
 
     const matchesMinPrice =
       filters.minPrice === "" ||
@@ -53,6 +55,7 @@ export default function ShopPage() {
 
     return (
       matchesCategory &&
+      matchesBrand &&
       matchesMinPrice &&
       matchesMaxPrice &&
       matchesOffer
@@ -83,6 +86,13 @@ export default function ShopPage() {
     sortedProducts.length / productsPerPage
   );
 
+  const pageFromUrl = Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isInteger(pageFromUrl) && pageFromUrl > 0
+      ? Math.min(pageFromUrl, Math.max(totalPages, 1))
+      : 1;
+
   const startIndex = (currentPage - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
 
@@ -90,6 +100,27 @@ export default function ShopPage() {
     startIndex,
     endIndex
   );
+
+  // CORRECT INVALID PAGE NUMBERS
+
+  useEffect(() => {
+    const urlPage = searchParams.get("page");
+
+    if (urlPage !== null && urlPage !== String(currentPage)) {
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+
+          params.set("page", String(currentPage));
+
+          return params;
+        },
+        { replace: true }
+      );
+    }
+  }, [currentPage, searchParams, setSearchParams]);
+
+  // SCROLL TO TOP
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -109,6 +140,7 @@ export default function ShopPage() {
         filters={filters}
         setFilters={updateFilters}
         resetFilters={resetFilters}
+        availableProducts={products}
       />
 
       <p className="shop-product-count">

@@ -1,4 +1,5 @@
 import { SlidersHorizontal, RotateCcw } from "lucide-react";
+import FilterDropdown from "./FilterDropdown";
 
 const categories = [
   "Phones",
@@ -8,20 +9,83 @@ const categories = [
   "Accessories",
 ];
 
+const categoryOptions = [
+  { value: "All", label: "All categories" },
+
+  ...categories.map((category) => ({
+    value: category,
+    label: category,
+  })),
+];
+
+const offerOptions = [
+  { value: "All", label: "All offers" },
+  { value: "new", label: "New arrivals" },
+  { value: "discount", label: "Discounted products" },
+];
+
+const sortOptions = [
+  { value: "default", label: "Sort by: Default" },
+  { value: "price-low", label: "Price: Low to high" },
+  { value: "price-high", label: "Price: High to low" },
+  { value: "name-az", label: "Name: A–Z" },
+  { value: "name-za", label: "Name: Z–A" },
+];
+
 export default function FilterBar({
   filters,
   setFilters,
   resetFilters,
+  availableProducts = [],
   showCategory = true,
   showOffer = true,
 }) {
-  function handleChange(e) {
-    const { name, value } = e.target;
 
+  // GET PRODUCTS FROM THE SELECTED CATEGORY
+
+  const brandProducts = availableProducts.filter(
+    (product) =>
+      !showCategory ||
+      filters.category === "All" ||
+      product.category === filters.category
+  );
+
+  // GET UNIQUE BRANDS
+
+  const brands = [
+    ...new Set(
+      brandProducts
+        .map((product) => product.brand)
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+
+  // GENERATE BRAND OPTIONS
+
+  const brandOptions = [
+    { value: "All", label: "All brands" },
+
+    ...brands.map((brand) => ({
+      value: brand,
+      label: brand,
+    })),
+  ];
+
+  function updateFilter(name, value) {
     setFilters((prev) => ({
       ...prev,
       [name]: value,
+
+      // RESET BRAND WHEN CATEGORY CHANGES
+
+      ...(name === "category" ? { brand: "All" } : {}),
     }));
+  }
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+
+    updateFilter(name, value);
   }
 
   return (
@@ -32,23 +96,24 @@ export default function FilterBar({
       </div>
 
       <div className="filter-controls">
+
         {showCategory && (
-          <select
-            className="filter-select"
+          <FilterDropdown
             name="category"
             value={filters.category}
-            onChange={handleChange}
-            aria-label="Filter by category"
-          >
-            <option value="All">All categories</option>
-
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
+            options={categoryOptions}
+            onChange={updateFilter}
+            label="Filter by category"
+          />
         )}
+
+        <FilterDropdown
+          name="brand"
+          value={filters.brand}
+          options={brandOptions}
+          onChange={updateFilter}
+          label="Filter by brand"
+        />
 
         <div className="filter-price-range">
           <input
@@ -77,32 +142,22 @@ export default function FilterBar({
         </div>
 
         {showOffer && (
-          <select
-            className="filter-select"
+          <FilterDropdown
             name="offer"
             value={filters.offer}
-            onChange={handleChange}
-            aria-label="Filter by offers"
-          >
-            <option value="All">All offers</option>
-            <option value="new">New arrivals</option>
-            <option value="discount">Discounted products</option>
-          </select>
+            options={offerOptions}
+            onChange={updateFilter}
+            label="Filter by offers"
+          />
         )}
 
-        <select
-          className="filter-select"
+        <FilterDropdown
           name="sort"
           value={filters.sort}
-          onChange={handleChange}
-          aria-label="Sort products"
-        >
-          <option value="default">Sort by: Default</option>
-          <option value="price-low">Price: Low to high</option>
-          <option value="price-high">Price: High to low</option>
-          <option value="name-az">Name: A–Z</option>
-          <option value="name-za">Name: Z–A</option>
-        </select>
+          options={sortOptions}
+          onChange={updateFilter}
+          label="Sort products"
+        />
 
         <button
           className="filter-reset"
@@ -112,6 +167,7 @@ export default function FilterBar({
           <RotateCcw size={15} />
           Reset
         </button>
+
       </div>
     </div>
   );

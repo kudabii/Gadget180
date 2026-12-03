@@ -2,7 +2,12 @@ import Header from "./Header";
 import Hero from "./Hero";
 import ProductGrid from "./ProductGrid";
 import { useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
 import CategoryPage from "./CategoryPage";
 import Toast from "./Toast";
 import WishlistPage from "./WishlistPage";
@@ -15,11 +20,24 @@ import Footer from "./Footer";
 import CheckoutPage from "./CheckoutPage";
 import OrderHistory from "./OrderHistory";
 import ScrollToTop from "./ScrollToTop";
+import Login from "./Login";
+import Signup from "./Signup";
+import { useAuth } from "./AuthContext";
 
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  const { isAuthenticated } = useAuth();
+
+  const location = useLocation();
+
+  // CHECK IF CURRENT PAGE IS AN AUTHENTICATION PAGE
+
+  const isAuthPage =
+    location.pathname === "/login" ||
+    location.pathname === "/signup";
 
   const isSearching =
     searchQuery.trim() !== "" &&
@@ -41,12 +59,15 @@ function App() {
   return (
     <>
       <ScrollToTop />
-      <Header
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-      />
+
+      {!isAuthPage && (
+        <Header
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+        />
+      )}
 
       <Toast />
 
@@ -100,11 +121,40 @@ function App() {
 
         <Route path="/checkout" element={<CheckoutPage />} />
 
-        <Route path="/orders" element={<OrderHistory />} />
+        {/* PROTECTED ORDER HISTORY ROUTE */}
+
+        <Route
+          path="/orders"
+          element={
+            isAuthenticated
+              ? <OrderHistory />
+              : <Navigate to="/login" replace />
+          }
+        />
+
+        {/* AUTHENTICATION ROUTES */}
+
+        <Route
+          path="/login"
+          element={
+            isAuthenticated
+              ? <Navigate to="/" replace />
+              : <Login />
+          }
+        />
+
+        <Route
+          path="/signup"
+          element={
+            isAuthenticated
+              ? <Navigate to="/" replace />
+              : <Signup />
+          }
+        />
 
       </Routes>
 
-      <Footer />
+      {!isAuthPage && <Footer />}
     </>
   );
 }

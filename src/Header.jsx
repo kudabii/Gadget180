@@ -1,14 +1,19 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Search,
   ShoppingCart,
   Heart,
   X,
   Menu,
+  UserRound,
   History,
+  LogIn,
+  LogOut,
+  UserPlus,
 } from "lucide-react";
 import { useStore } from "./StoreContext";
+import { useAuth } from "./AuthContext";
 
 const categories = [
   "Phones",
@@ -26,6 +31,9 @@ export default function Header({
   const [scrolled, setScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+
+  const profileRef = useRef(null);
 
   useEffect(() => {
     function handleScroll() {
@@ -38,12 +46,37 @@ export default function Header({
       window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const { cart, wishlist } = useStore();
+  useEffect(() => {
+    function handleOutsideClick(e) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(e.target)
+      ) {
+        setIsProfileOpen(false);
+      }
+    }
 
-  const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
-    0,
-  );
+    function handleEscape(e) {
+      if (e.key === "Escape") {
+        setIsProfileOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const { cart, wishlist } = useStore();
+  const { user, isAuthenticated, logout } = useAuth();
+
+  // COUNT UNIQUE PRODUCTS IN THE CART
+
+  const cartCount = cart.length;
 
   const navigate = useNavigate();
 
@@ -53,13 +86,22 @@ export default function Header({
     }
 
     setIsMenuOpen(false);
+    setIsProfileOpen(false);
     setIsSearchOpen(!isSearchOpen);
   }
 
   function toggleMenu() {
     setIsSearchOpen(false);
+    setIsProfileOpen(false);
     setSearchQuery("");
     setIsMenuOpen(!isMenuOpen);
+  }
+
+  function toggleProfile() {
+    setIsMenuOpen(false);
+    setIsSearchOpen(false);
+    setSearchQuery("");
+    setIsProfileOpen(!isProfileOpen);
   }
 
   function handleSearch(e) {
@@ -72,12 +114,20 @@ export default function Header({
     setSearchQuery("");
     setIsSearchOpen(false);
     setIsMenuOpen(false);
+    setIsProfileOpen(false);
     setSelectedCategory("All");
+  }
+
+  // HANDLE LOGOUT
+
+  function handleLogout() {
+    logout();
+    resetSearch();
+    navigate("/");
   }
 
   return (
     <header className={`header ${scrolled ? "header-scrolled" : ""}`}>
-
       <button
         className="header-icon-btn mobile-menu-btn"
         type="button"
@@ -100,32 +150,32 @@ export default function Header({
           ${isMenuOpen ? "mobile-nav-open" : ""}
         `}
       >
-        <Link className="header-link" to="/" onClick={resetSearch}>
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            `header-link ${isActive ? "header-link-active" : ""}`
+          }
+          onClick={resetSearch}
+        >
           Home
-        </Link>
+        </NavLink>
 
         {categories.map((category) => (
-          <Link
+          <NavLink
             key={category}
-            className="header-link"
             to={`/category/${category.toLowerCase()}`}
+            className={({ isActive }) =>
+              `header-link ${isActive ? "header-link-active" : ""}`
+            }
             onClick={resetSearch}
           >
             {category}
-          </Link>
+          </NavLink>
         ))}
-
-        <Link
-          className="header-link mobile-orders-link"
-          to="/orders"
-          onClick={resetSearch}
-        >
-          Order history
-        </Link>
       </nav>
 
       <div className={`header-actions ${isSearchOpen ? "search-active" : ""}`}>
-
         <div
           className={`header-search-wrapper ${isSearchOpen ? "search-expanded" : ""}`}
         >
@@ -134,6 +184,7 @@ export default function Header({
             type="button"
             onClick={() => {
               setIsMenuOpen(false);
+              setIsProfileOpen(false);
               setIsSearchOpen(true);
             }}
             aria-label="Open search"
@@ -167,31 +218,6 @@ export default function Header({
         </div>
 
         <Link
-          className="header-icon-btn header-orders"
-          to="/orders"
-          aria-label="Order history"
-          title="Order history"
-          onClick={resetSearch}
-        >
-          <History size={22} />       
-        </Link>
-
-        <Link
-          className="header-icon-btn header-cart"
-          to="/wishlist"
-          aria-label="Wishlist"
-          onClick={resetSearch}
-        >
-          <Heart size={22} />
-
-          {wishlist.length > 0 && (
-            <span className="header-cart-count">
-              {wishlist.length}
-            </span>
-          )}
-        </Link>
-
-        <Link
           className="header-icon-btn header-cart"
           to="/cart"
           aria-label="Shopping cart"
@@ -206,6 +232,98 @@ export default function Header({
           )}
         </Link>
 
+        <div className="header-profile" ref={profileRef}>
+          <button
+            className="header-icon-btn"
+            type="button"
+            onClick={toggleProfile}
+            aria-label="Profile"
+            aria-expanded={isProfileOpen}
+            aria-controls="profile-dropdown"
+          >
+            <UserRound size={22} />
+          </button>
+
+          {isProfileOpen && (
+            <div
+              className="profile-dropdown"
+              id="profile-dropdown"
+            >
+              <div className="profile-dropdown-user">
+                <strong>
+                  {isAuthenticated
+                    ? `Hello, ${user.name.split(" ")[0]}`
+                    : "Welcome, Guest"}
+                </strong>
+
+                <small>
+                  {isAuthenticated
+                    ? user.email
+                    : "Log in or create an account"}
+                </small>
+              </div>
+
+              {!isAuthenticated && (
+                <>
+                  <Link
+                    className="profile-dropdown-link"
+                    to="/login"
+                    onClick={resetSearch}
+                  >
+                    <LogIn size={18} />
+                    Log in
+                  </Link>
+
+                  <Link
+                    className="profile-dropdown-link"
+                    to="/signup"
+                    onClick={resetSearch}
+                  >
+                    <UserPlus size={18} />
+                    Sign up
+                  </Link>
+                </>
+              )}
+
+              <Link
+                className="profile-dropdown-link"
+                to="/wishlist"
+                onClick={resetSearch}
+              >
+                <Heart size={18} />
+                My Wishlist
+
+                {wishlist.length > 0 && (
+                  <span className="profile-wishlist-count">
+                    {wishlist.length}
+                  </span>
+                )}
+              </Link>
+
+              {isAuthenticated && (
+                <>
+                  <Link
+                    className="profile-dropdown-link"
+                    to="/orders"
+                    onClick={resetSearch}
+                  >
+                    <History size={18} />
+                    Order History
+                  </Link>
+
+                  <button
+                    type="button"
+                    className="profile-dropdown-link profile-logout"
+                    onClick={handleLogout}
+                  >
+                    <LogOut size={18} />
+                    Log out
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

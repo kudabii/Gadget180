@@ -160,7 +160,7 @@ export default function ProductGrid({
               title="New arrivals"
               description="Explore our latest phones, laptops and accessories."
               image={`${import.meta.env.BASE_URL}new-arrivals.png`}
-              buttonText="Shop new arrivals"
+              buttaonText="Shop new arrivals"
               destination="/new-arrivals"
               variant="light"
             />

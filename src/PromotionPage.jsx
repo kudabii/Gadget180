@@ -3,11 +3,13 @@ import ProductCard from "./ProductCard";
 import FilterBar from "./FilterBar";
 import Pagination from "./Pagination";
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { SearchX } from "lucide-react";
+import useUrlFilters from "./useUrlFilters";
 
 const initialFilters = {
   category: "All",
+  brand: "All",
   minPrice: "",
   maxPrice: "",
   sort: "default",
@@ -18,10 +20,16 @@ export default function PromotionPage({ type }) {
 }
 
 function PromotionContent({ type }) {
-  const [filters, setFilters] = useState(initialFilters);
-  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    filters,
+    searchParams,
+    setSearchParams,
+    setCurrentPage,
+    updateFilters,
+    resetFilters,
+  } = useUrlFilters(initialFilters);
 
-  const productsPerPage = 15;
+  const productsPerPage = 12;
 
   const isNewArrivals = type === "new-arrivals";
 
@@ -33,18 +41,6 @@ function PromotionContent({ type }) {
       : product.oldPrice > product.price
   );
 
-  // UPDATE FILTERS
-
-  function updateFilters(newFilters) {
-    setFilters(newFilters);
-    setCurrentPage(1);
-  }
-
-  function resetFilters() {
-    setFilters(initialFilters);
-    setCurrentPage(1);
-  }
-
   // FILTER PROMOTIONAL PRODUCTS
 
   const filteredProducts = promotionalProducts.filter(
@@ -52,6 +48,10 @@ function PromotionContent({ type }) {
       const matchesCategory =
         filters.category === "All" ||
         product.category === filters.category;
+
+      const matchesBrand =
+        filters.brand === "All" ||
+        product.brand === filters.brand;
 
       const matchesMinPrice =
         filters.minPrice === "" ||
@@ -63,6 +63,7 @@ function PromotionContent({ type }) {
 
       return (
         matchesCategory &&
+        matchesBrand &&
         matchesMinPrice &&
         matchesMaxPrice
       );
@@ -93,14 +94,39 @@ function PromotionContent({ type }) {
     sortedProducts.length / productsPerPage
   );
 
-  const startIndex = (currentPage - 1) * productsPerPage;
+  const pageFromUrl = Number(searchParams.get("page"));
 
+  const currentPage =
+    Number.isInteger(pageFromUrl) && pageFromUrl > 0
+      ? Math.min(pageFromUrl, Math.max(totalPages, 1))
+      : 1;
+
+  const startIndex = (currentPage - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
 
   const currentProducts = sortedProducts.slice(
     startIndex,
     endIndex
   );
+
+  // CORRECT INVALID PAGE NUMBERS
+
+  useEffect(() => {
+    const urlPage = searchParams.get("page");
+
+    if (urlPage !== null && urlPage !== String(currentPage)) {
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+
+          params.set("page", String(currentPage));
+
+          return params;
+        },
+        { replace: true }
+      );
+    }
+  }, [currentPage, searchParams, setSearchParams]);
 
   // SCROLL TO TOP
 
@@ -127,6 +153,7 @@ function PromotionContent({ type }) {
         filters={filters}
         setFilters={updateFilters}
         resetFilters={resetFilters}
+        availableProducts={promotionalProducts}
         showCategory={true}
         showOffer={false}
       />
@@ -143,10 +170,7 @@ function PromotionContent({ type }) {
       {currentProducts.length > 0 ? (
         <div className="product-grid">
           {currentProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-            />
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
@@ -155,9 +179,7 @@ function PromotionContent({ type }) {
 
           <h3>No matching products</h3>
 
-          <p>
-            Try adjusting your filters to find more products.
-          </p>
+          <p>Try adjusting your filters to find more products.</p>
 
           <button
             className="see-all-btn"
