@@ -1,13 +1,13 @@
+
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "./StoreContext";
 import { useAuth } from "./AuthContext";
-import {
-  deliveryRates,
-  pickupLocation,
-} from "./deliveryRates";
+import { deliveryRates, pickupLocation } from "./deliveryRates";
 import StateDropdown from "./StateDropdown";
+import CityDropdown from "./CityDropdown";
 import OrderConfirmation from "./OrderConfirmation";
+import { sendOrderReceipt } from "./sendOrderReceipt";
 import {
   Check,
   X,
@@ -33,6 +33,7 @@ export default function CheckoutPage() {
     phone: "",
     state: "",
     city: "",
+    otherCity: "",
     address: "",
     landmark: "",
     instructions: "",
@@ -41,12 +42,23 @@ export default function CheckoutPage() {
   const [status, setStatus] = useState("form");
   const [completedOrder, setCompletedOrder] = useState(null);
   const [error, setError] = useState("");
+  const [emailStatus, setEmailStatus] = useState("idle");
+
+  // PREFILL LOGGED-IN USER DETAILS
+
+  useEffect(() => {
+    setForm((previousForm) => ({
+      ...previousForm,
+      name: user?.name || "",
+      email: user?.email || "",
+    }));
+  }, [user?.id, user?.name, user?.email]);
 
   // CALCULATE ORDER TOTAL
 
   const subtotal = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0,
+    0
   );
 
   const deliveryFee =
@@ -58,6 +70,11 @@ export default function CheckoutPage() {
 
   const hasDeliveryFee =
     deliveryMethod === "pickup" || Boolean(form.state);
+
+  const selectedCity =
+    form.city === "Other"
+      ? form.otherCity.trim()
+      : form.city;
 
   useEffect(() => {
     window.scrollTo({
@@ -74,6 +91,60 @@ export default function CheckoutPage() {
     setForm((previousForm) => ({
       ...previousForm,
       [name]: value,
+    }));
+
+    setError("");
+  }
+
+  // RESTRICT PHONE NUMBER INPUT
+
+  function handlePhoneChange(e) {
+    const rawValue = e.target.value;
+
+    let phone = rawValue.replace(/\D/g, "");
+
+    if (rawValue.startsWith("+")) {
+      phone = "+" + phone;
+    }
+
+    if (phone.startsWith("+234")) {
+      phone = phone.slice(0, 14);
+    } else if (phone.startsWith("234")) {
+      phone = phone.slice(0, 13);
+    } else if (phone.startsWith("+")) {
+      phone = phone.slice(0, 14);
+    } else {
+      phone = phone.slice(0, 11);
+    }
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      phone,
+    }));
+
+    setError("");
+  }
+
+  // CHANGE STATE AND RESET CITY
+
+  function handleStateChange(state) {
+    setForm((previousForm) => ({
+      ...previousForm,
+      state,
+      city: "",
+      otherCity: "",
+    }));
+
+    setError("");
+  }
+
+  // CHANGE CITY
+
+  function handleCityChange(city) {
+    setForm((previousForm) => ({
+      ...previousForm,
+      city,
+      otherCity: "",
     }));
 
     setError("");
@@ -97,9 +168,7 @@ export default function CheckoutPage() {
       return "Please complete your contact information.";
     }
 
-    const phone = form.phone.replace(/[\s()-]/g, "");
-
-    if (!/^(?:\+234|234|0)[789]\d{9}$/.test(phone)) {
+    if (!/^(?:\+234|234|0)[789]\d{9}$/.test(form.phone)) {
       return "Please enter a valid Nigerian phone number.";
     }
 
@@ -108,7 +177,11 @@ export default function CheckoutPage() {
         return "Please select your delivery state.";
       }
 
-      if (!form.city.trim() || !form.address.trim()) {
+      if (!selectedCity) {
+        return "Please select or enter your city or area.";
+      }
+
+      if (!form.address.trim()) {
         return "Please complete your delivery address.";
       }
     }
@@ -149,7 +222,7 @@ export default function CheckoutPage() {
         amount: Math.round(total * 100),
         currency: "NGN",
 
-        onSuccess: function (transaction) {
+        onSuccess: async function (transaction) {
           const newOrder = saveOrder(cart, {
             customer: {
               name: form.name.trim(),
@@ -163,7 +236,7 @@ export default function CheckoutPage() {
               deliveryMethod === "delivery"
                 ? {
                     state: form.state,
-                    city: form.city.trim(),
+                    city: selectedCity,
                     address: form.address.trim(),
                     landmark: form.landmark.trim(),
                     instructions: form.instructions.trim(),
@@ -182,7 +255,18 @@ export default function CheckoutPage() {
           });
 
           setCompletedOrder(newOrder);
+          setEmailStatus("sending");
           setStatus("success");
+
+          // SEND ORDER RECEIPT
+
+          try {
+            await sendOrderReceipt(newOrder);
+            setEmailStatus("sent");
+          } catch (error) {
+            console.error("Receipt email failed:", error);
+            setEmailStatus("failed");
+          }
         },
 
         onCancel: function () {
@@ -192,7 +276,7 @@ export default function CheckoutPage() {
 
         onError: function () {
           setError(
-            "Unable to load the payment gateway. Please try again.",
+            "Unable to load the payment gateway. Please try again."
           );
           setStatus("failed");
         },
@@ -225,7 +309,12 @@ export default function CheckoutPage() {
   // ORDER CONFIRMATION SCREEN
 
   if (status === "success" && completedOrder) {
-    return <OrderConfirmation order={completedOrder} />;
+    return (
+      <OrderConfirmation
+        order={completedOrder}
+        emailStatus={emailStatus}
+      />
+    );
   }
 
   // PAYMENT FAILED SCREEN
@@ -305,6 +394,8 @@ export default function CheckoutPage() {
 
             <p className="checkout-section-description">
               Enter your contact details for this order.
+              Your receipt will be sent to the email address
+              provided below.
             </p>
 
             <div className="checkout-field">
@@ -353,9 +444,10 @@ export default function CheckoutPage() {
                   id="phone"
                   name="phone"
                   type="tel"
+                  inputMode="tel"
                   placeholder="08012345678"
                   value={form.phone}
-                  onChange={handleChange}
+                  onChange={handlePhoneChange}
                   autoComplete="tel"
                   required
                 />
@@ -451,14 +543,7 @@ export default function CheckoutPage() {
 
                     <StateDropdown
                       value={form.state}
-                      onChange={(state) => {
-                        setForm((previousForm) => ({
-                          ...previousForm,
-                          state,
-                        }));
-
-                        setError("");
-                      }}
+                      onChange={handleStateChange}
                     />
                   </div>
 
@@ -470,17 +555,35 @@ export default function CheckoutPage() {
                       City / Area
                     </label>
 
+                    <CityDropdown
+                      key={form.state}
+                      state={form.state}
+                      value={form.city}
+                      onChange={handleCityChange}
+                    />
+                  </div>
+                </div>
+
+                {form.city === "Other" && (
+                  <div className="checkout-field">
+                    <label
+                      className="form-label"
+                      htmlFor="otherCity"
+                    >
+                      Enter your city or area
+                    </label>
+
                     <input
                       className="form-input"
-                      id="city"
-                      name="city"
-                      placeholder="Enter your city or area"
-                      value={form.city}
+                      id="otherCity"
+                      name="otherCity"
+                      placeholder={`Enter an area in ${form.state}`}
+                      value={form.otherCity}
                       onChange={handleChange}
                       required
                     />
                   </div>
-                </div>
+                )}
 
                 <div className="checkout-field">
                   <label

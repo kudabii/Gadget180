@@ -13,7 +13,10 @@ import {
 import { useAuth } from "./AuthContext";
 import { downloadReceipt } from "./downloadReceipt";
 
-export default function OrderConfirmation({ order }) {
+export default function OrderConfirmation({
+  order,
+  emailStatus = "idle",
+}) {
   const { isAuthenticated } = useAuth();
 
   const isDelivery = order.deliveryMethod === "delivery";
@@ -50,6 +53,49 @@ export default function OrderConfirmation({ order }) {
             Payment successful
           </span>
         </div>
+
+        {/* RECEIPT EMAIL STATUS */}
+
+        {emailStatus !== "idle" && (
+          <div
+            className={`receipt-email-notice receipt-email-${emailStatus}`}
+            role="status"
+          >
+            <Mail size={22} />
+
+            <div>
+              {emailStatus === "sending" && (
+                <>
+                  <strong>Sending your receipt...</strong>
+                  <p>Please keep this page open.</p>
+                </>
+              )}
+
+              {emailStatus === "sent" && (
+                <>
+                  <strong>Receipt sent</strong>
+
+                  <p>
+                    Your order receipt has been sent to{" "}
+                    {order.customer.email}.
+                    Please check your inbox or spam folder.
+                  </p>
+                </>
+              )}
+
+              {emailStatus === "failed" && (
+                <>
+                  <strong>Unable to send receipt</strong>
+
+                  <p>
+                    Your order was successful. You can still
+                    download your receipt below.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ORDER REFERENCE */}
 
@@ -257,9 +303,9 @@ export default function OrderConfirmation({ order }) {
             <strong>Keep a copy of your receipt</strong>
 
             <p>
-              You checked out as a guest. Download your
-              receipt before leaving this page, as you
-              will not have access to order history.
+              You checked out as a guest and will not have
+              access to order history. We recommend downloading
+              a copy of your receipt before leaving this page.
             </p>
           </div>
         )}

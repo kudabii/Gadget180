@@ -1,5 +1,7 @@
+
 import { SlidersHorizontal, RotateCcw } from "lucide-react";
 import FilterDropdown from "./FilterDropdown";
+import { useRef } from "react";
 
 const categories = [
   "Phones",
@@ -40,6 +42,7 @@ export default function FilterBar({
   showCategory = true,
   showOffer = true,
 }) {
+  const maxPriceRef = useRef(null);
 
   // GET PRODUCTS FROM THE SELECTED CATEGORY
 
@@ -88,6 +91,15 @@ export default function FilterBar({
     updateFilter(name, value);
   }
 
+  // MOVE FOCUS TO MAXIMUM PRICE WHEN ENTER IS PRESSED
+
+  function handleMinPriceKeyDown(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      maxPriceRef.current?.focus();
+    }
+  }
+
   return (
     <div className="filter-bar">
       <div className="filter-heading">
@@ -124,12 +136,14 @@ export default function FilterBar({
             min="0"
             value={filters.minPrice}
             onChange={handleChange}
+            onKeyDown={handleMinPriceKeyDown}
             aria-label="Minimum price"
           />
 
           <span className="filter-price-separator">–</span>
 
           <input
+            ref={maxPriceRef}
             className="filter-input"
             type="number"
             name="maxPrice"

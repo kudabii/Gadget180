@@ -3858,9 +3858,9 @@ a:focus-visible {
   }
 }
 
-/* ========================================
+/*  
    CHECKOUT PAGE
-======================================== */
+ - */
 
 .checkout-page {
   min-height: 70vh;
@@ -4151,9 +4151,9 @@ a:focus-visible {
   color: var(--text-secondary);
 }
 
-/* ========================================
+/*  
    CHECKOUT ORDER SUMMARY
-======================================== */
+ - */
 
 .checkout-summary {
   position: sticky;
@@ -4341,9 +4341,9 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
-/* ========================================
+/*  
    CHECKOUT RESPONSIVENESS
-======================================== */
+ -*/
 
 @media (max-width: 1100px) {
   .checkout-layout {
@@ -4575,9 +4575,9 @@ a:focus-visible {
   }
 }
 
-/* ========================================
+/*  
    ORDER CONFIRMATION PAGE
-======================================== */
+ -*/
 
 .confirmation-page {
   min-height: 75vh;
@@ -5000,9 +5000,9 @@ a:focus-visible {
   }
 }
 
-/* ========================================
+/*  
    CONFIRMATION RESPONSIVENESS
-======================================== */
+ -*/
 
 @media (max-width: 768px) {
   .confirmation-page {
@@ -5149,9 +5149,9 @@ a:focus-visible {
   transform: scaleX(1);
 }
 
-/* ========================================
+/*  
    ORDER HISTORY
-======================================== */
+ -*/
 
 .order-history-page {
   min-height: 70vh;
@@ -5663,9 +5663,9 @@ a:focus-visible {
   margin: 0;
 }
 
-/* ========================================
+/*  
    INFORMATION PAGES - SHARED STYLES
-======================================== */
+ - */
 
 .info-page {
   min-height: 75vh;
@@ -5855,9 +5855,9 @@ a:focus-visible {
   margin: 0 auto;
 }
 
-/* ========================================
+/*  
    ABOUT PAGE
-======================================== */
+ - */
 
 .about-features-grid,
 .about-categories-grid {
@@ -5920,9 +5920,9 @@ a:focus-visible {
 }
 
 
-/* ========================================
+/*  
    CONTACT PAGE
-======================================== */
+ - */
 
 .contact-layout {
   display: grid;
@@ -6089,9 +6089,9 @@ a:focus-visible {
 }
 
 
-/* ========================================
+/*  
    DELIVERY INFORMATION PAGE
-======================================== */
+ - */
 
 .delivery-info-grid {
   display: grid;
@@ -6227,9 +6227,9 @@ a:focus-visible {
   font-size: 13px;
 }
 
-/* ========================================
+/*  
    RETURNS AND REFUNDS PAGE
-======================================== */
+ - */
 
 .return-policy-banner {
   display: flex;
@@ -6272,9 +6272,9 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
-/* ========================================
+/*  
    FAQ PAGE
-======================================== */
+ - */
 
 .faq-categories {
   display: flex;
@@ -6378,9 +6378,9 @@ a:focus-visible {
   }
 }
 
-/* ========================================
+/* -
    PRIVACY AND TERMS PAGES
-======================================== */
+ - */
 
 .policy-intro {
   display: flex;
@@ -6418,9 +6418,9 @@ a:focus-visible {
   gap: 12px;
 }
 
-/* ========================================
+/* -
    FOOTER LINK UPDATES
-======================================== */
+ - */
 
 .footer-socials a {
   display: inline-flex;
@@ -6455,9 +6455,9 @@ a:focus-visible {
   outline-offset: 4px;
 }
 
-/* ========================================
+/*  
    INFORMATION PAGES - RESPONSIVE
-======================================== */
+ - */
 
 @media (max-width: 1024px) {
   .about-features-grid,
@@ -6665,4 +6665,85 @@ a:focus-visible {
     animation: none !important;
     transition: none !important;
   }
+}
+
+
+/* RECEIPT EMAIL STATUS */
+
+.receipt-email-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.receipt-email-notice svg {
+  flex-shrink: 0;
+}
+
+.receipt-email-notice strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.receipt-email-notice p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.receipt-email-sending {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.receipt-email-sent {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+
+.receipt-email-failed {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #c2410c;
+}
+
+@media (max-width: 480px) {
+  .receipt-email-notice {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .receipt-email-notice strong {
+    font-size: 13px;
+  }
+
+  .receipt-email-notice p {
+    font-size: 12px;
+  }
+}
+
+
+/* DISABLED DELIVERY DROPDOWN */
+
+.state-dropdown-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.state-dropdown-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.state-dropdown-trigger:has(input:disabled) {
+  background: var(--background);
+  cursor: not-allowed;
 }
