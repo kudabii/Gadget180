@@ -12,7 +12,6 @@ import {
 export default function AboutPage() {
   return (
     <div className="category-page info-page about-page">
-
       {/* PAGE INTRODUCTION */}
 
       <div className="info-hero">
@@ -21,28 +20,26 @@ export default function AboutPage() {
         <h1>Get to know Gadget180°</h1>
 
         <p>
-          Your destination for everyday technology,
-          innovative gadgets and essential accessories.
+          Your destination for everyday technology, innovative gadgets and
+          essential accessories.
         </p>
       </div>
 
       <div className="info-container">
-
         {/* WHO WE ARE */}
 
         <section className="info-card">
           <h2>Who we are</h2>
 
           <p>
-            Gadget180° is an online gadget store concept
-            designed to make shopping for technology
-            simple, convenient and accessible.
+            Gadget180° is an online gadget store concept designed to make
+            shopping for technology simple, convenient and accessible.
           </p>
 
           <p>
-            From smartphones and laptops to audio devices,
-            smartwatches and accessories, our platform
-            brings everyday technology together in one place.
+            From smartphones and laptops to audio devices, smartwatches and
+            accessories, our platform brings everyday technology together in one
+            place.
           </p>
         </section>
 
@@ -52,10 +49,9 @@ export default function AboutPage() {
           <h2>Our mission</h2>
 
           <p>
-            Our mission is to provide a straightforward
-            shopping experience that helps customers
-            discover and compare gadgets that suit their
-            needs, preferences and budgets.
+            Our mission is to provide a straightforward shopping experience that
+            helps customers discover and compare gadgets that suit their needs,
+            preferences and budgets.
           </p>
         </section>
 
@@ -65,15 +61,14 @@ export default function AboutPage() {
           <h2>Why shop with Gadget180°?</h2>
 
           <div className="about-features-grid">
-
             <div className="about-feature-card">
               <ShoppingBag size={30} />
 
               <h3>Wide product selection</h3>
 
               <p>
-                Explore a variety of gadgets and accessories
-                across multiple categories.
+                Explore a variety of gadgets and accessories across multiple
+                categories.
               </p>
             </div>
 
@@ -83,8 +78,8 @@ export default function AboutPage() {
               <h3>Nationwide delivery</h3>
 
               <p>
-                Explore delivery options across all 36
-                Nigerian states and the FCT.
+                Explore delivery options across all 36 Nigerian states and the
+                FCT.
               </p>
             </div>
 
@@ -94,8 +89,8 @@ export default function AboutPage() {
               <h3>Convenient checkout</h3>
 
               <p>
-                Experience a simple checkout process
-                with Paystack test-mode payments.
+                Experience a simple checkout process with Paystack test-mode
+                payments.
               </p>
             </div>
 
@@ -105,11 +100,10 @@ export default function AboutPage() {
               <h3>Customer-focused experience</h3>
 
               <p>
-                Easily access delivery information,
-                frequently asked questions and order details.
+                Easily access delivery information, frequently asked questions
+                and order details.
               </p>
             </div>
-
           </div>
         </section>
 
@@ -119,39 +113,25 @@ export default function AboutPage() {
           <h2>Discover our products</h2>
 
           <div className="about-categories-grid">
-
-            <Link
-              to="/category/phones"
-              className="about-category-card"
-            >
+            <Link to="/category/phones" className="about-category-card">
               <Smartphone size={30} />
               <h3>Phones</h3>
             </Link>
 
-            <Link
-              to="/category/laptops"
-              className="about-category-card"
-            >
+            <Link to="/category/laptops" className="about-category-card">
               <Laptop size={30} />
               <h3>Laptops</h3>
             </Link>
 
-            <Link
-              to="/category/audio"
-              className="about-category-card"
-            >
+            <Link to="/category/audio" className="about-category-card">
               <Headphones size={30} />
               <h3>Audio</h3>
             </Link>
 
-            <Link
-              to="/category/smartwatches"
-              className="about-category-card"
-            >
+            <Link to="/category/smartwatches" className="about-category-card">
               <Watch size={30} />
               <h3>Smartwatches</h3>
             </Link>
-
           </div>
         </section>
 
@@ -161,8 +141,8 @@ export default function AboutPage() {
           <h2>Find your next favourite gadget</h2>
 
           <p>
-            Explore our collection and discover technology
-            that fits your lifestyle.
+            Explore our collection and discover technology that fits your
+            lifestyle.
           </p>
 
           <Link to="/shop" className="info-cta-btn">
@@ -171,11 +151,9 @@ export default function AboutPage() {
         </section>
 
         <p className="info-demo-notice">
-          Gadget180° is a demonstration e-commerce project.
-          Products, payments and fulfilment are for
-          demonstration purposes.
+          Gadget180° is a demonstration e-commerce project. Products, payments
+          and fulfilment are for demonstration purposes.
         </p>
-
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useAuth } from "./AuthContext";
 
 export default function Signup() {
@@ -20,6 +21,9 @@ export default function Signup() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (isLoading) return;
+
     setError("");
 
     if (!name.trim()) {
@@ -55,16 +59,29 @@ export default function Signup() {
     }
   }
 
+  // CONTINUE AS GUEST
+
   function handleGuest() {
+    if (isLoading) return;
+
     continueAsGuest();
     navigate("/");
   }
 
   return (
-    <section className="auth-page">
+    <section
+      className={`auth-page ${isLoading ? "auth-loading" : ""}`}
+    >
       <div className="auth-container">
 
-        <Link to="/" className="auth-logo">
+        <Link
+          to="/"
+          className="auth-logo"
+          onClick={(e) => {
+            if (isLoading) e.preventDefault();
+          }}
+          aria-disabled={isLoading}
+        >
           Gadget180&deg;
         </Link>
 
@@ -74,7 +91,11 @@ export default function Signup() {
           Join Gadget180 and enjoy a better shopping experience
         </p>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <form
+          className="auth-form"
+          onSubmit={handleSubmit}
+          aria-busy={isLoading}
+        >
 
           {error && (
             <p className="auth-error" role="alert">
@@ -92,6 +113,7 @@ export default function Signup() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoComplete="name"
+              disabled={isLoading}
               required
             />
           </div>
@@ -106,6 +128,7 @@ export default function Signup() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
+              disabled={isLoading}
               required
             />
           </div>
@@ -121,6 +144,7 @@ export default function Signup() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
+                disabled={isLoading}
                 required
               />
 
@@ -128,11 +152,16 @@ export default function Signup() {
                 type="button"
                 className="auth-password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
+                disabled={isLoading}
                 aria-label={
                   showPassword ? "Hide password" : "Show password"
                 }
               >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                {showPassword ? (
+                  <EyeOff size={20} />
+                ) : (
+                  <Eye size={20} />
+                )}
               </button>
             </div>
 
@@ -154,6 +183,7 @@ export default function Signup() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"
+                disabled={isLoading}
                 required
               />
 
@@ -163,15 +193,18 @@ export default function Signup() {
                 onClick={() =>
                   setShowConfirmPassword(!showConfirmPassword)
                 }
+                disabled={isLoading}
                 aria-label={
                   showConfirmPassword
                     ? "Hide confirm password"
                     : "Show confirm password"
                 }
               >
-                {showConfirmPassword
-                  ? <EyeOff size={20} />
-                  : <Eye size={20} />}
+                {showConfirmPassword ? (
+                  <EyeOff size={20} />
+                ) : (
+                  <Eye size={20} />
+                )}
               </button>
             </div>
           </div>
@@ -181,14 +214,33 @@ export default function Signup() {
             className="auth-submit"
             disabled={isLoading}
           >
-            {isLoading ? "Creating account..." : "Create account"}
+            {isLoading ? (
+              <>
+                <LoaderCircle
+                  size={20}
+                  className="auth-spinner"
+                  aria-hidden="true"
+                />
+                Creating account...
+              </>
+            ) : (
+              "Create account"
+            )}
           </button>
 
         </form>
 
         <p className="auth-switch">
           Already have an account?{" "}
-          <Link to="/login">Log in</Link>
+          <Link
+            to="/login"
+            onClick={(e) => {
+              if (isLoading) e.preventDefault();
+            }}
+            aria-disabled={isLoading}
+          >
+            Log in
+          </Link>
         </p>
 
         <div className="auth-divider">
@@ -199,6 +251,7 @@ export default function Signup() {
           type="button"
           className="auth-guest-btn"
           onClick={handleGuest}
+          disabled={isLoading}
         >
           Continue as guest
         </button>

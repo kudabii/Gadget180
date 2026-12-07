@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext();
@@ -5,6 +6,12 @@ const AuthContext = createContext();
 const USERS_KEY = "gadget180_users";
 const SESSION_KEY = "gadget180_session";
 const EMAIL_KEY = "gadget180_remembered_email";
+
+// SIMULATE AUTHENTICATION DELAY
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 // GET REGISTERED USERS
 
@@ -17,8 +24,8 @@ function getUsers() {
 function getSession() {
   return JSON.parse(
     localStorage.getItem(SESSION_KEY) ||
-    sessionStorage.getItem(SESSION_KEY) ||
-    "null"
+      sessionStorage.getItem(SESSION_KEY) ||
+      "null",
   );
 }
 
@@ -50,9 +57,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
 
-    const storage = rememberMe
-      ? localStorage
-      : sessionStorage;
+    const storage = rememberMe ? localStorage : sessionStorage;
 
     storage.setItem(SESSION_KEY, JSON.stringify(session));
 
@@ -62,11 +67,13 @@ export function AuthProvider({ children }) {
   // REGISTER NEW ACCOUNT
 
   async function signup(name, email, password) {
+    await wait(1200);
+
     const users = getUsers();
     const normalizedEmail = email.trim().toLowerCase();
 
     const existingUser = users.find(
-      (account) => account.email === normalizedEmail
+      (account) => account.email === normalizedEmail,
     );
 
     if (existingUser) {
@@ -85,7 +92,7 @@ export function AuthProvider({ children }) {
 
     localStorage.setItem(
       USERS_KEY,
-      JSON.stringify([...users, newUser])
+      JSON.stringify([...users, newUser]),
     );
 
     saveSession(newUser);
@@ -96,6 +103,8 @@ export function AuthProvider({ children }) {
   // LOGIN
 
   async function login(email, password, rememberMe) {
+    await wait(1200);
+
     const users = getUsers();
     const normalizedEmail = email.trim().toLowerCase();
     const passwordHash = await hashPassword(password);
@@ -103,7 +112,7 @@ export function AuthProvider({ children }) {
     const account = users.find(
       (user) =>
         user.email === normalizedEmail &&
-        user.passwordHash === passwordHash
+        user.passwordHash === passwordHash,
     );
 
     if (!account) {

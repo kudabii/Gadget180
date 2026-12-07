@@ -2,12 +2,7 @@ import Header from "./Header";
 import Hero from "./Hero";
 import ProductGrid from "./ProductGrid";
 import { useState, useEffect } from "react";
-import {
-  Routes,
-  Route,
-  useLocation,
-  Navigate,
-} from "react-router-dom";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import CategoryPage from "./CategoryPage";
 import Toast from "./Toast";
 import WishlistPage from "./WishlistPage";
@@ -23,9 +18,6 @@ import ScrollToTop from "./ScrollToTop";
 import Login from "./Login";
 import Signup from "./Signup";
 import { useAuth } from "./AuthContext";
-
-// INFORMATION PAGES
-
 import AboutPage from "./AboutPage";
 import ContactPage from "./ContactPage";
 import DeliveryPage from "./DeliveryPage";
@@ -33,6 +25,7 @@ import ReturnsPage from "./ReturnsPage";
 import FAQPage from "./FAQPage";
 import PrivacyPage from "./PrivacyPage";
 import TermsPage from "./TermsPage";
+
 
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -46,12 +39,10 @@ function App() {
   // CHECK IF CURRENT PAGE IS AN AUTHENTICATION PAGE
 
   const isAuthPage =
-    location.pathname === "/login" ||
-    location.pathname === "/signup";
+    location.pathname === "/login" || location.pathname === "/signup";
 
   const isSearching =
-    searchQuery.trim() !== "" &&
-    searchQuery !== debouncedQuery;
+    searchQuery.trim() !== "" && searchQuery !== debouncedQuery;
 
   useEffect(() => {
     if (!searchQuery.trim()) {
@@ -82,7 +73,6 @@ function App() {
       <Toast />
 
       <Routes>
-
         {/* HOME PAGE */}
 
         <Route
@@ -99,9 +89,7 @@ function App() {
               <ProductGrid
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
-                searchQuery={
-                  searchQuery.trim() ? debouncedQuery : ""
-                }
+                searchQuery={searchQuery.trim() ? debouncedQuery : ""}
                 setSearchQuery={setSearchQuery}
                 isSearching={isSearching}
               />
@@ -122,15 +110,9 @@ function App() {
           element={<PromotionPage type="new-arrivals" />}
         />
 
-        <Route
-          path="/deals"
-          element={<PromotionPage type="deals" />}
-        />
+        <Route path="/deals" element={<PromotionPage type="deals" />} />
 
-        <Route
-          path="/product/:slug"
-          element={<ProductDetails />}
-        />
+        <Route path="/product/:slug" element={<ProductDetails />} />
 
         <Route path="/shop" element={<ShopPage />} />
 
@@ -141,9 +123,11 @@ function App() {
         <Route
           path="/orders"
           element={
-            isAuthenticated
-              ? <OrderHistory />
-              : <Navigate to="/login" replace />
+            isAuthenticated ? (
+              <OrderHistory />
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
@@ -167,22 +151,13 @@ function App() {
 
         <Route
           path="/login"
-          element={
-            isAuthenticated
-              ? <Navigate to="/" replace />
-              : <Login />
-          }
+          element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
         />
 
         <Route
           path="/signup"
-          element={
-            isAuthenticated
-              ? <Navigate to="/" replace />
-              : <Signup />
-          }
+          element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />}
         />
-
       </Routes>
 
       {!isAuthPage && <Footer />}

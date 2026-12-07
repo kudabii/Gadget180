@@ -5,10 +5,7 @@ import { useStore } from "./StoreContext";
 export default function CartPage() {
   const { cart, updateQuantity, removeFromCart, clearCart } = useStore();
 
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <div className="category-page">
@@ -64,9 +61,7 @@ export default function CartPage() {
                     <Minus size={14} />
                   </button>
 
-                  <span className="qty-number">
-                    {item.quantity}
-                  </span>
+                  <span className="qty-number">{item.quantity}</span>
 
                   <button
                     className="qty-btn"
@@ -93,9 +88,7 @@ export default function CartPage() {
 
             <div className="cart-summary-row">
               <span>Total</span>
-              <span className="cart-total">
-                ₦{total.toLocaleString()}
-              </span>
+              <span className="cart-total">₦{total.toLocaleString()}</span>
             </div>
 
             <Link className="checkout-btn" to="/checkout">
