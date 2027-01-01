@@ -25,6 +25,7 @@ import ReturnsPage from "./ReturnsPage";
 import FAQPage from "./FAQPage";
 import PrivacyPage from "./PrivacyPage";
 import TermsPage from "./TermsPage";
+import { Analytics } from "@vercel/analytics/react";
 
 
 function App() {
@@ -59,6 +60,7 @@ function App() {
 
   return (
     <>
+      <Analytics />
       <ScrollToTop />
 
       {!isAuthPage && (
